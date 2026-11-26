@@ -29,3 +29,20 @@ def load_expenses(filename):
 
     if not isinstance(data, list):
         raise ValueError("That file does not contain a list of expenses.")
+# Check every record so a bad file can't sneak in bad data
+    expenses = []
+    for number, record in enumerate(data, start=1):
+        try:
+            expense = make_expense(
+                str(record["date"]),
+                str(record["category"]),
+                str(record.get("description", "")),
+                str(record["amount"]),
+            )
+        except (KeyError, TypeError, AttributeError):
+            raise ValueError("Expense number " + str(number) + " is missing information.")
+        except ValueError as error:
+            raise ValueError("Expense number " + str(number) + ": " + str(error))
+        expenses.append(expense)
+
+    return expenses
